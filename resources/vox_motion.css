@@ -1,0 +1,110 @@
+/* Vox Animation Engine — Cut-Paper Editorial Motion (Antigravity Native) */
+:root {
+  --vox-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --vox-ease-wipe: cubic-bezier(0.16, 1, 0.3, 1);
+  --vox-hl-bg: rgba(229, 193, 88, 0.24);
+  --vox-hl-ink: inherit;
+  --vox-stamp-bg: rgba(229, 193, 88, 0.16);
+  --vox-stamp-border: rgba(229, 193, 88, 0.55);
+}
+
+[data-theme="vox-cutpaper"] {
+  --vox-hl-bg: rgba(250, 204, 21, 0.88);
+  --vox-hl-ink: #111318;
+  --vox-stamp-bg: #fde047;
+  --vox-stamp-border: #111318;
+}
+
+/* Subtle paper grain overlay (lightweight SVG filter via CSS data URI) */
+.vox-paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.35) 0.6px, transparent 0.6px);
+  background-size: 6px 6px;
+}
+[data-theme="vox-cutpaper"] .vox-paper-grain,
+[data-theme="editorial-light"] .vox-paper-grain {
+  opacity: 0.045;
+  background-image: radial-gradient(rgba(17, 19, 24, 0.35) 0.6px, transparent 0.6px);
+}
+
+/* Continuous Directional Stage Wipes */
+@keyframes voxWipeNext {
+  0% { opacity: 0; transform: translate3d(28px, 6px, 0) scale(0.985); clip-path: inset(0 0 0 6%); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); clip-path: inset(0 0 0 0); }
+}
+@keyframes voxWipePrev {
+  0% { opacity: 0; transform: translate3d(-28px, 6px, 0) scale(0.985); clip-path: inset(0 6% 0 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); clip-path: inset(0 0 0 0); }
+}
+.vox-wipe-next { animation: voxWipeNext 0.48s var(--vox-ease-wipe) both; }
+.vox-wipe-prev { animation: voxWipePrev 0.48s var(--vox-ease-wipe) both; }
+
+/* Cut-Paper Staggered Card / Element Entrance */
+@keyframes voxCutIn {
+  0% { opacity: 0; transform: translate3d(0, 18px, 0) rotate(-0.6deg) scale(0.97); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+.vox-stagger {
+  opacity: 0;
+  animation: voxCutIn 0.46s var(--vox-spring) forwards;
+  animation-delay: calc(var(--vox-i, 0) * 55ms + 70ms);
+}
+
+/* Editorial Highlighter Sweep */
+.vox-hl {
+  position: relative;
+  display: inline;
+  padding: 0 6px;
+  margin: 0 -2px;
+  color: var(--vox-hl-ink);
+  background-image: linear-gradient(120deg, var(--vox-hl-bg) 0%, var(--vox-hl-bg) 100%);
+  background-repeat: no-repeat;
+  background-size: 0% 88%;
+  background-position: 0 78%;
+  border-radius: 4px;
+  transition: background-size 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vox-hl.vox-hl-on {
+  background-size: 100% 88%;
+}
+
+/* Masking-Tape / Cut-Paper Stamp */
+@keyframes voxStampDrop {
+  0% { opacity: 0; transform: scale(1.18) rotate(-4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-1.4deg); }
+}
+.vox-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 4px;
+  background: var(--vox-stamp-bg);
+  border: 1.5px solid var(--vox-stamp-border);
+  font-family: var(--ls-font-mono, monospace);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transform: rotate(-1.4deg);
+  animation: voxStampDrop 0.42s var(--vox-spring) both;
+}
+
+/* Animated SVG Draw-On Connectors */
+.vox-draw-path {
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vox-wipe-next, .vox-wipe-prev, .vox-stagger, .vox-stamp {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+  .vox-hl { background-size: 100% 88% !important; transition: none !important; }
+}
